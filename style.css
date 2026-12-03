@@ -1,4 +1,4 @@
-/* RESET CSS */
+/* RESET */
 *,
 *::before,
 *::after {
@@ -9,435 +9,459 @@
 
 /* VARIABLES */
 :root {
-	--dark-color: rgb(2, 4, 8);
-	--dark-hover: rgba(255, 255, 255, 0.1);
+	--page-ratio: 1.1952; /* 1929 x 1614 page images */
+	--board: 10px; /* red cover board visible around the pages */
+	--flip-duration: 0.6s; /* keep in sync with FLIP_MS in script.js */
+	--toolbar-space: 5rem;
 
-	--light-color: rgb(245, 245, 245);
-	--light-hover: rgba(0, 0, 0, 0.1);
+	/* Largest page that fits: two pages side by side, below the top button and above the toolbar. */
+	--page-w: min(
+		calc((100vw - 3rem) / 2 - var(--board)),
+		calc((100vh - var(--toolbar-space) - 4rem) * var(--page-ratio))
+	);
+	--page-h: calc(var(--page-w) / var(--page-ratio));
 
-	/* --book-width: 900px;
-	--book-height: 755px;
-	--page-width: 880px;
-	--page-height: 725px; */
-	/* Default sizes using viewport units (vw/vh) */
+	--cover-color: rgb(220, 20, 60);
 
-	/* Default sizes with width being 16% more than height */
-	--book-height: 55vh;
-	--book-width: calc(
-		var(--book-height) * 1.16
-	); /* Width is 16% more than height */
-	--page-height: calc(
-		var(--book-height) - 30px
-	); /* Keep proportion for pages */
-	--page-width: calc(
-		var(--book-width) * 0.95
-	); /* Page width 16% more than page height */
+	--bg: rgb(245, 245, 245);
+	--fg: rgb(2, 4, 8);
+	--panel: rgba(255, 255, 255, 0.9);
+	--panel-border: rgba(0, 0, 0, 0.08);
+	--hover: rgba(0, 0, 0, 0.08);
+	--shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+@supports (height: 100dvh) {
+	:root {
+		--page-w: min(
+			calc((100vw - 3rem) / 2 - var(--board)),
+			calc((100dvh - var(--toolbar-space) - 4rem) * var(--page-ratio))
+		);
+	}
+}
+
+[data-mode="dark"] {
+	--bg: rgb(2, 4, 8);
+	--fg: rgb(245, 245, 245);
+	--panel: rgba(28, 30, 36, 0.9);
+	--panel-border: rgba(255, 255, 255, 0.1);
+	--hover: rgba(255, 255, 255, 0.12);
+	--shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
 
 /* GENERAL */
+html,
 body {
-	width: 100%;
-	height: 100dvh;
+	height: 100%;
+	/* Horizontal swipes turn pages instead of triggering browser back/forward. */
+	overscroll-behavior: none;
+}
+
+body {
+	overflow: hidden;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: var(--fg);
+	background-color: var(--bg);
+	transition: background-color 0.3s, color 0.3s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+main {
+	height: 100%;
+	padding-bottom: var(--toolbar-space);
+	touch-action: pan-y pinch-zoom;
 	display: flex;
-	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	font-family: monospace, sans-serif;
-	font-size: 0.5rem;
-	transition: background-color 0.3s;
 }
 
-body.light-mode {
-	color: var(--dark-color);
-	background-color: var(--light-color);
-}
-
-body.light-mode #toggle-mode-btn:hover {
-	background-color: var(--light-hover);
-}
-
-body.dark-mode {
-	color: var(--light-color);
-	background-color: var(--dark-color);
-}
-
-body.dark-mode #toggle-mode-btn:hover {
-	background-color: var(--dark-hover);
-}
-
-a {
-	text-decoration: none;
-	color: var(--dark-color);
-}
-
-input {
-	display: none;
-}
-
-/* MAIN */
-#toggle-mode-btn {
-	width: 2rem;
-	height: 2rem;
-	position: fixed;
-	top: 1rem;
-	right: 1rem;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	font-size: 1rem;
+button {
+	font: inherit;
+	color: inherit;
 	border: none;
-	border-radius: 0.5rem;
-	background-color: transparent;
-	transition: background-color 0.3s;
+	background: transparent;
 	cursor: pointer;
 }
 
-#portfolio-link {
-	padding-right: 0.5rem;
-	position: fixed;
-	right: 1rem;
-	bottom: 1rem;
-	font-size: 0.75rem;
+button:disabled {
+	opacity: 0.3;
+	cursor: default;
 }
 
-#github-link {
-	position: fixed;
-	bottom: 1rem;
-	left: 1rem;
+button:focus-visible,
+input:focus-visible {
+	outline: 2px solid var(--cover-color);
+	outline-offset: 2px;
 }
 
-/* RESPONSIVE WARNING */
-#responsive-warning {
+[hidden] {
+	display: none !important;
+}
+
+/* FLIP BOOK (landscape) */
+#book {
+	width: calc(2 * var(--page-w));
+	height: var(--page-h);
+	position: relative;
+	flex-shrink: 0;
+	cursor: pointer;
+	user-select: none;
+	transition: transform var(--flip-duration) ease-in-out;
+}
+
+/* Closed: only the right half (cover) is shown, so centre it. Same for the back cover. */
+#book[data-state="closed"] {
+	transform: translateX(-25%);
+}
+
+#book[data-state="end"] {
+	transform: translateX(25%);
+}
+
+#book.no_anim,
+#book.no_anim * {
+	transition: none !important;
+}
+
+.board {
+	position: absolute;
+	top: calc(-1 * var(--board));
+	width: calc(var(--page-w) + var(--board));
+	height: calc(var(--page-h) + 2 * var(--board));
+	background: var(--cover-color) url(./assets/images/flip_book_edge_shading.webp) center / cover no-repeat;
+	box-shadow: var(--shadow);
+	transition: opacity 0.2s calc(var(--flip-duration) / 2);
+}
+
+.board_right {
+	left: 50%;
+	border-radius: 0 6px 6px 0;
+}
+
+.board_left {
+	right: 50%;
+	border-radius: 6px 0 0 6px;
+	transform: scaleX(-1);
+}
+
+#book[data-state="closed"] .board_left,
+#book[data-state="end"] .board_right {
+	opacity: 0;
+	transition-delay: 0s;
+}
+
+#sheets {
+	width: var(--page-w);
+	height: var(--page-h);
+	position: absolute;
+	top: 0;
+	left: 50%;
+	perspective: calc(4 * var(--page-w));
+	perspective-origin: 0 50%;
+}
+
+.sheet {
+	position: absolute;
+	inset: 0;
+	transform-origin: left center;
+	transform-style: preserve-3d;
+	transition: transform var(--flip-duration) ease-in-out;
+}
+
+.sheet.flipped {
+	transform: rotateY(-180deg);
+}
+
+.face {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background-color: white;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.face.front {
+	border-radius: 0 4px 4px 0;
+}
+
+.face.back {
+	border-radius: 4px 0 0 4px;
+	transform: rotateY(180deg);
+}
+
+.face img {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-	padding: 2rem;
-	position: fixed;
-	top: 0;
-	left: 0;
-	display: none;
+	pointer-events: none;
+}
+
+/* BACK COVER (last sheet) */
+.cover_inside,
+.cover_outside {
+	background: var(--cover-color);
+	container-type: inline-size;
+}
+
+/* Spine shading, on the side of the spine. */
+.cover_inside::before,
+.cover_outside::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url(./assets/images/flip_book_edge_shading.webp) center / cover no-repeat;
+	pointer-events: none;
+}
+
+.cover_outside::before {
+	transform: scaleX(-1);
+}
+
+.cover_inside {
+	filter: brightness(0.92);
+}
+
+.back_cover_art {
+	position: relative;
+	height: 100%;
+	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	gap: 2rem;
-	font-size: 1rem;
+	gap: 2cqi;
+	padding: 6cqi;
 	text-align: center;
-	z-index: 9999;
+	color: rgb(255, 245, 225);
 }
 
-.warning-icons {
-	font-size: 10rem;
+.face .back_cover_art img,
+.back_cover_art img {
+	position: static;
+	width: 18cqi;
+	height: 18cqi;
+	margin-bottom: 2cqi;
+	border-radius: 50%;
+	border: 0.6cqi solid rgba(255, 245, 225, 0.85);
+	box-shadow: 0 0.5cqi 2cqi rgba(0, 0, 0, 0.3);
 }
 
-@media (max-width: 768px) {
-	#responsive-warning.show {
+.bc_title {
+	/* Georgia lacks some Vietnamese glyphs (e.g. "ấ" in italic). */
+	font-family: "Times New Roman", "Noto Serif", serif;
+	font-size: 6.5cqi;
+	font-style: italic;
+	font-weight: 700;
+	text-shadow: 0 0.3cqi 1cqi rgba(0, 0, 0, 0.3);
+}
+
+.bc_org {
+	font-size: 2.6cqi;
+	font-weight: 600;
+	line-height: 1.5;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.bc_years {
+	margin-top: 1cqi;
+	padding: 0.6cqi 2.5cqi;
+	font-size: 2.6cqi;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	border-top: 0.25cqi solid rgba(255, 245, 225, 0.6);
+	border-bottom: 0.25cqi solid rgba(255, 245, 225, 0.6);
+}
+
+/* SINGLE PAGE VIEW (portrait) */
+#single {
+	display: none;
+	width: 100%;
+	height: 100%;
+	padding: 3.5rem 0.5rem 0.5rem;
+	justify-content: center;
+	align-items: center;
+	cursor: pointer;
+	user-select: none;
+}
+
+/* Largest page that fits; the page turns around its left edge. */
+#single_stage {
+	position: relative;
+	width: min(100%, calc((100vh - var(--toolbar-space) - 4rem) * var(--page-ratio)));
+	aspect-ratio: var(--page-ratio);
+	perspective: 1400px;
+	perspective-origin: 0% 50%;
+}
+
+@supports (height: 100dvh) {
+	#single_stage {
+		width: min(100%, calc((100dvh - var(--toolbar-space) - 4rem) * var(--page-ratio)));
+	}
+}
+
+.single_page {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 4px;
+	background-color: white;
+	box-shadow: var(--shadow);
+	transform-origin: left center;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.single_page.cover_outside {
+	background-color: var(--cover-color);
+}
+
+.single_page > img {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+/* The page being turned, above the one underneath. */
+.single_page.leaf {
+	z-index: 2;
+	box-shadow: 6px 0 24px rgba(0, 0, 0, 0.35);
+	will-change: transform;
+}
+
+@media (max-aspect-ratio: 1/1) {
+	#book {
+		display: none;
+	}
+
+	#single {
 		display: flex;
 	}
 }
 
-/* FLIP BOOK */
-#flip_book {
-	width: var(--book-width);
-	height: var(--book-height);
-	position: relative;
-	transition-duration: 1s;
-	perspective: 2000px;
-
-	margin-left: auto;
-	margin-right: auto;
-	max-width: 100%;
-
-	box-sizing: border-box;
+/* TOOLBAR */
+#toolbar {
+	position: fixed;
+	left: 50%;
+	bottom: 1rem;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 0.15rem;
+	padding: 0.3rem;
+	border: 1px solid var(--panel-border);
+	border-radius: 999px;
+	background-color: var(--panel);
+	box-shadow: var(--shadow);
+	backdrop-filter: blur(8px);
+	z-index: 50;
+	white-space: nowrap;
 }
 
-.front_cover,
-.back_cover {
-	width: var(--book-width);
-	height: var(--book-height);
-	display: flex;
-	flex-direction: column;
+#toolbar button,
+#mode_btn {
+	width: 2.4rem;
+	height: 2.4rem;
+	display: inline-flex;
 	justify-content: center;
 	align-items: center;
-	border-radius: 2.5px 5px 5px 2.5px;
-	background-image: url(./assets/images/flip_book_edge_shading.webp);
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-	background-color: rgb(220, 20, 60);
-	box-shadow: 0 0 5px 0 rgb(25, 25, 25, 0.25);
+	font-size: 1.25rem;
+	border-radius: 999px;
+	transition: background-color 0.2s;
 }
 
-.front_cover {
-	position: absolute;
-	cursor: pointer;
-	transform-origin: center left;
-	transition: transform 0.5s;
-	z-index: 99;
+#toolbar button:not(:disabled):hover,
+#mode_btn:hover {
+	background-color: var(--hover);
 }
 
-.front_cover label {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	cursor: pointer;
-	/* pointer-events: none; */
+#jump {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0 0.4rem;
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
 }
 
-.page {
-	width: var(--page-width);
-	height: var(--page-height);
-	position: absolute;
-	top: 10px;
-	left: 1px;
-	border-radius: 0 5px 5px 0;
-	background-color: white;
-	transform-origin: left;
-	transform-style: preserve-3d;
-	transform: rotateY(0deg);
-	transition-duration: 0.5s;
+#jump_input {
+	width: 3.2em;
+	padding: 0.2rem 0.3rem;
+	font: inherit;
+	text-align: center;
+	color: inherit;
+	border: 1px solid var(--panel-border);
+	border-radius: 6px;
+	background: transparent;
+	-moz-appearance: textfield;
+	appearance: textfield;
 }
 
-.front_page {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	backface-visibility: hidden;
+#jump_input::-webkit-inner-spin-button,
+#jump_input::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
 }
 
-.front_page label {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	cursor: pointer;
-	z-index: 100;
+.divider {
+	width: 1px;
+	height: 1.4rem;
+	margin: 0 0.2rem;
+	background-color: var(--panel-border);
 }
 
-.back_page {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	backface-visibility: hidden;
-	transform: rotateY(180deg);
-	z-index: 100;
+#mode_btn {
+	position: fixed;
+	top: 1rem;
+	right: 1rem;
+	z-index: 50;
 }
 
-.back_page label {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	cursor: pointer;
-	z-index: 100;
-}
-
-.edge_shading {
-	width: var(--page-width);
-	height: var(--page-height);
-	position: absolute;
-	z-index: 98;
-}
-
-.front_content {
-	width: calc(var(--page-width) - 2px);
-	height: calc(var(--page-height) - 2px);
-	position: absolute;
-	top: 1px;
-	border-radius: 0 5px 5px 0;
-	z-index: 97;
-}
-
-.back_content {
-	width: calc(var(--page-width) - 2px);
-	height: calc(var(--page-height) - 2px);
-	position: absolute;
-	top: 1px;
-	left: 1px;
-	border-radius: 5px 0 0 5px;
-	z-index: 97;
-}
-
-.back_cover {
-	position: relative;
-	z-index: -1;
-}
-
-#page1 {
-	z-index: 40;
-}
-#page2 {
-	z-index: 36;
-}
-#page3 {
-	z-index: 35;
-}
-#page4 {
-	z-index: 34;
-}
-#page5 {
-	z-index: 33;
-}
-#page6 {
-	z-index: 32;
-}
-#page7 {
-	z-index: 31;
-}
-#page8 {
-	z-index: 30;
-}
-#page9 {
-	z-index: 29;
-}
-#page10 {
-	z-index: 28;
-}
-#page11 {
-	z-index: 27;
-}
-#page12 {
-	z-index: 26;
-}
-#page13 {
-	z-index: 25;
-}
-#page14 {
-	z-index: 24;
-}
-#page15 {
-	z-index: 23;
-}
-#page16 {
-	z-index: 22;
-}
-#page17 {
-	z-index: 21;
-}
-#page18 {
-	z-index: 20;
-}
-#page19 {
-	z-index: 19;
-}
-#page20 {
-	z-index: 18;
-}
-#page21 {
-	z-index: 17;
-}
-#page22 {
-	z-index: 16;
-}
-#page23 {
-	z-index: 15;
-}
-#page24 {
-	z-index: 14;
-}
-#page25 {
-	z-index: 13;
-}
-#page26 {
-	z-index: 12;
-}
-#page27 {
-	z-index: 11;
-}
-#page28 {
-	z-index: 10;
-}
-#page29 {
-	z-index: 9;
-}
-#page30 {
-	z-index: 8;
-}
-#page31 {
-	z-index: 7;
-}
-#page32 {
-	z-index: 6;
-}
-#page33 {
-	z-index: 5;
-}
-#page34 {
-	z-index: 4;
-}
-#page35 {
-	z-index: 3;
-}
-#page36 {
-	z-index: 2;
-}
-#page37 {
-	z-index: 1;
-}
-
-/* Adjust the flip book transform */
-#cover_checkbox:checked ~ #flip_book {
-	/* Move the book to the center, considering it is twice the book's width */
-	transform: translateX(calc(var(--book-width) / 2));
-}
-
-/* Portrait or square screens: switch to width-based layout */
-@media (max-aspect-ratio: 1/1) {
-	#cover_checkbox:checked ~ #flip_book {
-		/* Move the book to the center, considering it is twice the book's width */
-		transform: none;
+@media (max-width: 420px) {
+	#toolbar [data-action="first"],
+	#toolbar [data-action="last"],
+	#jump label {
+		display: none;
 	}
 }
 
-#cover_checkbox:checked ~ #flip_book .front_cover {
-	transform: rotateY(-180deg);
-	transition: transform 1.5s, z-index 0.5s 0.5s;
-	z-index: 1;
+/* ZOOM OVERLAY */
+#zoom {
+	position: fixed;
+	inset: 0;
+	overflow: auto;
+	background-color: rgba(0, 0, 0, 0.92);
+	z-index: 100;
 }
 
-#cover_checkbox:checked ~ #flip_book #cover {
-	width: 80%;
-	height: 80%;
-	position: absolute;
-}
-
-#single_page_viewer {
-	width: 100vw;
-	height: 100vh;
+#zoom_pages {
+	width: max-content;
+	margin: 0 auto;
 	display: flex;
-	justify-content: center;
-	align-items: center;
-	background-color: var(--light-color);
-	position: relative;
 }
 
-#single_page_nav {
-	width: 100%;
-	height: 100%;
-	position: relative;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+#zoom_pages img {
+	width: min(1929px, 200vw);
+	height: auto;
+	display: block;
 }
 
-#single_page_img {
-	max-width: 100%;
-	max-height: 100%;
-	object-fit: contain;
-	z-index: 1;
+#zoom_close {
+	width: 2.75rem;
+	height: 2.75rem;
+	position: fixed;
+	top: 1rem;
+	right: 1rem;
+	font-size: 1.5rem;
+	color: white;
+	border-radius: 999px;
+	background-color: rgba(0, 0, 0, 0.6);
+	z-index: 101;
 }
 
-#left_click_zone,
-#right_click_zone {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	width: 50%;
-	cursor: pointer;
-	z-index: 2;
-}
-
-#left_click_zone {
-	left: 0;
-}
-
-#right_click_zone {
-	right: 0;
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--flip-duration: 0.01s;
+	}
 }

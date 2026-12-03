@@ -1,101 +1,43 @@
-<img  height="50px" align="right" src="https://raw.githubusercontent.com/fchavonet/fchavonet/main/assets/images/logo-web.png" alt="Web logo">
+# Những tấm lòng nhân ái – Sách lật online
 
-# Flip Book
+Kỷ yếu **10 năm Hội Bảo trợ người khuyết tật và trẻ mồ côi tỉnh Tuyên Quang (2015–2025)** dưới dạng sách lật trên web.
 
-## 🔖 Table of contents
+Xem online: <https://bieenddi.github.io/>
 
-<details>
-    <summary>
-        CLICK TO ENLARGE 😇
-    </summary>
-    📄 <a href="#description">Description</a>
-    <br>
-    🎓 <a href="#objectives">Objectives</a>
-    <br>
-    🔨 <a href="#tech-stack">Tech stack</a>
-    <br>
-    📂 <a href="#files-description">Files description</a>
-    <br>
-    💻 <a href="#installation_and_how_to_use">Installation and how to use</a>
-    <br>
-    🔧 <a href="#whats-next">What's next?</a>
-    <br>
-    ♥️ <a href="#thanks">Thanks</a>
-    <br>
-    👷 <a href="#authors">Authors</a>
-</details>
+## Tính năng
 
-## 📄 <span id="description">Description</span>
+- Lật trang 3D trên màn hình ngang; xem từng trang trên điện thoại / màn hình dọc.
+- Sau trang cuối, lật thêm một lần để gập sách lại và hiện bìa sau (`#bia-sau`). Nội dung bìa sau nằm trong `<template id="back_cover_art">` ở `index.html`.
+- Điều hướng: bấm vào nửa phải / trái của sách, vuốt, phím ← → (PageUp/PageDown, Space, Home, End), thanh công cụ có nhập số trang.
+- Phóng to trang đang xem (phím `Z`), toàn màn hình (phím `F`), giao diện sáng / tối.
+- Link giữ đúng trang, ví dụ `https://bieenddi.github.io/#trang=12`. Xoay máy không bị mất trang.
+- Chỉ tải ảnh của các trang gần trang đang xem; màn hình thường dùng ảnh 1000px, màn hình nét cao tự lấy ảnh gốc.
 
-This project is a simple flip book created with HTML and CSS. The design mimics the real-life experience of flipping through the pages of a book. Using CSS for page animations and transitions, the flip book provides a smooth experience for the user, making it both functional and aesthetically pleasing.
+## Cấu trúc
 
-## 🎓 <span id="objectives">Objectives</span>
+| File / thư mục                 | Nội dung                                                      |
+| ------------------------------ | ------------------------------------------------------------- |
+| `index.html`                   | Khung trang, thẻ chia sẻ (Open Graph), thanh công cụ          |
+| `style.css`                    | Giao diện, hiệu ứng lật trang                                 |
+| `script.js`                    | Toàn bộ logic: tạo trang, điều hướng, tải ảnh, phóng to       |
+| `assets/images/pages/`         | Ảnh gốc từng trang `page1.webp` … `page74.webp` (1929×1614)   |
+| `assets/images/pages/sm/`      | Bản thu nhỏ 1000px của từng trang                              |
+| `assets/images/og-cover.jpg`   | Ảnh xem trước khi chia sẻ link                                |
 
-- All pages should flip smoothly using CSS animations.
-- The project must be built using only HTML and CSS (at first).
-- Improve CSS animation skills by creating realistic page effects.
-- Provide clear and concise documentation for the code.
+## Chạy trên máy
 
-## 🔨 <span id="tech-stack">Tech stack</span>
-
-<p align="left">
-    <img src="https://img.shields.io/badge/HTML5-e34f26?logo=html5&logoColor=white&style=for-the-badge" alt="HTML5 badge">
-    <img src="https://img.shields.io/badge/CSS3-1572b6?logo=css3&logoColor=white&style=for-the-badge" alt="CSS3 badge">
-    <img src="https://img.shields.io/badge/JAVASCRIPT-f7df1e?logo=javascript&logoColor=black&style=for-the-badge" alt="JavaScript badge">
-    <img src="https://img.shields.io/badge/GIT-f05032?logo=git&logoColor=white&style=for-the-badge" alt="Git badge">
-    <img src="https://img.shields.io/badge/GITHUB-181717?logo=github&logoColor=white&style=for-the-badge" alt="GitHub badge">
-    <img src="https://img.shields.io/badge/MARKDOWN-000000?logo=markdown&logoColor=white&style=for-the-badge" alt="Markdown badge">
-    <img src="https://img.shields.io/badge/VS CODE-007acc?logo=data:image/svg+xml;base64,PCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KDTwhLS0gVXBsb2FkZWQgdG86IFNWRyBSZXBvLCB3d3cuc3ZncmVwby5jb20sIFRyYW5zZm9ybWVkIGJ5OiBTVkcgUmVwbyBNaXhlciBUb29scyAtLT4KPHN2ZyBmaWxsPSIjZmZmZmZmIiB3aWR0aD0iODAwcHgiIGhlaWdodD0iODAwcHgiIHZpZXdCb3g9Ii0wLjUgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KDTxnIGlkPSJTVkdSZXBvX2JnQ2FycmllciIgc3Ryb2tlLXdpZHRoPSIwIi8+Cg08ZyBpZD0iU1ZHUmVwb190cmFjZXJDYXJyaWVyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KDTxnIGlkPSJTVkdSZXBvX2ljb25DYXJyaWVyIj4KDTxwYXRoIGQ9Im0xNy44NTggMjMuOTk4LTkuNzcxLTkuNDg0LTUuODY2IDQuNDY1LTIuMjIxLTEuMTE1di0xMS43MTlsMi4yMzQtMS4xMjEgNS44NyA0LjQ2OSA5Ljc0Ny05LjQ5MyA1LjU4NyAyLjIzOXYxOS41MzFsLTUuNTc5IDIuMjN6bS0uNTYzLTE2LjE4Ni01LjU3NyA0LjE3MyA1LjU4IDQuMjAyem0tMTQuNTA3IDEuNjg1djUuMDE2bDIuNzg3LTIuNTI1eiIvPgoNPC9nPgoNPC9zdmc+&logoColor=white&style=for-the-badge" alt="VS Code badge">
-</p>
-
-## 📂 <span id="files-description">File description</span>
-
-| **FILE**     | **DESCRIPTION**                                     |
-| :----------: | --------------------------------------------------- |
-| `assets`     | Contains the resources required for the repository. |
-| `index.html` | Main HTML structure for the project.                |
-| `style.css`  | Styles and animations for the project.              |
-| `script.js`  | Behavior script for interactivity.                  |
-| `README.md`  | The README file you are currently reading 😉.       |
-
-## 💻 <span id="installation_and_how_to_use">Installation and how to use</span>
-
-**Installation:**
-
-1. Clone this repository:
-    - Open your preferred Terminal.
-    - Navigate to the directory where you want to clone the repository.
-    - Run the following command:
-
-```
-git clone https://github.com/fchavonet/web-flip_book.git
+```bash
+python -m http.server 8000
 ```
 
-2. Open the repository you've just cloned.
+Rồi mở <http://localhost:8000>. Hoặc dùng extension **Live Server** của VS Code.
 
-**How to use:**
+## Thay nội dung sách
 
-1. Open the `index.html` file in your web browser.
+1. Đặt ảnh các trang vào `assets/images/pages/` theo tên `page1.webp`, `page2.webp`, … (trang 1 là bìa).
+2. Tạo bản thu nhỏ rộng 1000px cùng tên trong `assets/images/pages/sm/`.
+3. Sửa `TOTAL_PAGES` ở đầu `script.js`. Nếu tỉ lệ ảnh khác 1929×1614, sửa `--page-ratio` trong `style.css`.
 
-2. Interact with the flip book by clicking on the cover or the pages.
+## Nguồn
 
-You can also test the web application online by clicking [here](https://fchavonet.github.io/web-flip_book/).
-
-<p align="center">
-    <img src="./assets/images/screenshots.webp">
-</p>
-
-## 🔧 <span id="whats-next">What's next?</span>
-
-- Implement a dynamic content loading system per page using JavaScript.
-- Add a JavaScript function to dynamically create pages based on a variable (number of pages).
-- Integrate a color selector for the flipbook cover.
-
-## ♥️ <span id="thanks">Thanks</span>
-
-- A big thank you to my friends Pierre and Yoann, always available to test and provide feedback on my projects.
-
-## 👷 <span id="authors">Authors</span>
-
-**Fabien CHAVONET**
-- Github: [@fchavonet](https://github.com/fchavonet)
+Giao diện sách lật dựa trên dự án [web-flip_book](https://github.com/fchavonet/web-flip_book) của Fabien Chavonet ([@fchavonet](https://github.com/fchavonet)).
