@@ -12,11 +12,10 @@ const SHEETS = CONTENT_SHEETS + 1; // + back cover, turned last to close the boo
 const BACK = TOTAL_PAGES + 1; // position "back cover" (book closed at the end)
 const FLIP_MS = 600; // keep in sync with --flip-duration in style.css
 const PAGES_DIR = "./assets/images/pages";
-const SIZES = "(max-aspect-ratio: 1/1) 100vw, 45vw";
 
 const fullSrc = (n) => `${PAGES_DIR}/page${n}.webp`;
 const smallSrc = (n) => `${PAGES_DIR}/sm/page${n}.webp`;
-const srcset = (n) => `${smallSrc(n)} 1000w, ${fullSrc(n)} 1929w`;
+// Pages always use the 1000px images (~80 KB); full size only in zoom.
 
 const $ = (sel) => document.querySelector(sel);
 const book = $("#book");
@@ -61,7 +60,6 @@ function face(side, n) {
 	const img = document.createElement("img");
 	img.className = "content";
 	img.alt = `Trang ${n}`;
-	img.sizes = SIZES;
 	img.decoding = "async";
 	img.draggable = false;
 	sheetImgs[n] = img;
@@ -99,30 +97,86 @@ const backCoverArt = $("#back_cover_art");
 }
 sheetsEl.append(...sheets);
 
-/* ---------- Image loading: only what is near the current page ---------- */
+/* ---------- Image loading ----------
+ * Visible pages load first at high priority. A small queue then fetches
+ * the next pages ahead (then behind, then the rest of the book in the
+ * background unless the visitor saves data), a few at a time, so the
+ * page being read never competes with the whole book for bandwidth.
+ */
 
-const preloaded = new Set();
+const conn = navigator.connection || {};
+const saveData = conn.saveData || /2g/.test(conn.effectiveType || "");
+const AHEAD = saveData ? 4 : 10;
+const MAX_IN_FLIGHT = 3;
+const requested = new Set();
+let queue = [];
+let inFlight = 0;
+
+// Show a spinner on `holder` until `img` has loaded.
+function setSrc(img, n, high = false) {
+	const holder = img.parentElement;
+	img.onload = img.onerror = () => holder?.classList.remove("loading");
+	if (high) img.fetchPriority = "high";
+	img.src = smallSrc(n);
+	if (!img.complete) holder?.classList.add("loading");
+	requested.add(n);
+}
+
+function attachToSheet(n) {
+	const img = sheetImgs[n];
+	if (img && !img.getAttribute("src")) setSrc(img, n);
+}
+
+function pump() {
+	while (inFlight < MAX_IN_FLIGHT && queue.length) {
+		const n = queue.shift();
+		if (requested.has(n)) {
+			attachToSheet(n);
+			continue;
+		}
+		requested.add(n);
+		inFlight++;
+		const im = new Image();
+		im.fetchPriority = "low";
+		im.decoding = "async";
+		im.onload = im.onerror = () => {
+			inFlight--;
+			attachToSheet(n);
+			pump();
+		};
+		im.src = smallSrc(n);
+	}
+}
 
 function loadImages() {
-	if (isSingle()) {
-		for (const n of [page + 1, page + 2, page - 1]) {
-			if (n < 1 || n > TOTAL_PAGES || preloaded.has(n)) continue;
-			const im = new Image();
-			im.sizes = "100vw";
-			im.srcset = srcset(n);
-			preloaded.add(n);
-		}
-	} else {
-		// Current spread, the one behind it and the next two.
-		const s = sheetOf(page);
-		for (let n = 2 * s - 2; n <= 2 * s + 5; n++) {
+	if (!isSingle()) {
+		for (const n of visiblePages()) {
 			const img = sheetImgs[n];
-			if (img && !img.srcset) {
-				img.srcset = srcset(n);
-				img.src = smallSrc(n);
-			}
+			if (img && !img.getAttribute("src")) setSrc(img, n, true);
 		}
 	}
+
+	const last = Math.min(page, TOTAL_PAGES);
+	const order = [];
+	for (let n = last + 1; n <= last + AHEAD; n++) order.push(n);
+	for (let n = last - 1; n >= last - 3; n--) order.push(n);
+	if (!saveData) {
+		for (let n = last + AHEAD + 1; n <= TOTAL_PAGES; n++) order.push(n);
+		for (let n = last - 4; n >= 1; n--) order.push(n);
+	}
+	queue = order.filter((n) => n >= 1 && n <= TOTAL_PAGES && !(requested.has(n) && sheetImgs[n]?.getAttribute("src")));
+	// The queue waits until the visible pages are in (or 4 s), so it never slows them down.
+	const visible = isSingle()
+		? [singleCurrent?.querySelector("img")]
+		: visiblePages().map((n) => sheetImgs[n]);
+	const loaded = (img) =>
+		!img || img.complete
+			? Promise.resolve()
+			: new Promise((r) => {
+					img.addEventListener("load", r, { once: true });
+					img.addEventListener("error", r, { once: true });
+				});
+	Promise.race([Promise.all(visible.map(loaded)), new Promise((r) => setTimeout(r, 4000))]).then(pump);
 }
 
 /* ---------- Rendering ---------- */
@@ -171,12 +225,10 @@ function singlePageEl(p) {
 		el.append(backCoverArt.content.cloneNode(true));
 	} else {
 		const img = document.createElement("img");
-		img.sizes = "100vw";
-		img.srcset = srcset(p);
-		img.src = smallSrc(p);
 		img.alt = `Trang ${p}`;
 		img.draggable = false;
 		el.append(img);
+		setSrc(img, p, true);
 	}
 	return el;
 }
@@ -396,15 +448,15 @@ function toggleFullscreen() {
 
 document.addEventListener("fullscreenchange", () => {
 	fsBtn.innerHTML = document.fullscreenElement
-		? '<i class="ri-fullscreen-exit-line"></i>'
-		: '<i class="ri-fullscreen-line"></i>';
+		? '<svg class="icon"><use href="#i-fullscreen-exit-line" /></svg>'
+		: '<svg class="icon"><use href="#i-fullscreen-line" /></svg>';
 });
 
 /* ---------- Light / dark mode ---------- */
 
 function applyMode(mode) {
 	document.documentElement.dataset.mode = mode;
-	modeBtn.innerHTML = mode === "dark" ? '<i class="ri-sun-line"></i>' : '<i class="ri-moon-line"></i>';
+	modeBtn.innerHTML = mode === "dark" ? '<svg class="icon"><use href="#i-sun-line" /></svg>' : '<svg class="icon"><use href="#i-moon-line" /></svg>';
 }
 
 modeBtn.addEventListener("click", () => {

@@ -98,6 +98,13 @@ input:focus-visible {
 	display: none !important;
 }
 
+.icon {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+}
+
 /* FLIP BOOK (landscape) */
 #book {
 	width: calc(2 * var(--page-w));
@@ -423,6 +430,30 @@ input:focus-visible {
 	#toolbar [data-action="last"],
 	#jump label {
 		display: none;
+	}
+}
+
+/* LOADING SPINNER (page image still downloading) */
+.face.loading::after,
+.single_page.loading::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 36px;
+	height: 36px;
+	margin: -18px 0 0 -18px;
+	border: 3px solid rgba(0, 0, 0, 0.1);
+	border-top-color: var(--cover-color);
+	border-radius: 50%;
+	animation: spin 0.8s linear infinite;
+	z-index: 3;
+	pointer-events: none;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
 	}
 }
 

@@ -28,25 +28,43 @@
 		<link rel="apple-touch-icon" href="./assets/images/apple-touch-icon.png" />
 
 		<!-- Show the cover as early as possible -->
-		<link
-			rel="preload"
-			as="image"
-			href="./assets/images/pages/sm/page1.webp"
-			imagesrcset="./assets/images/pages/sm/page1.webp 1000w, ./assets/images/pages/page1.webp 1929w"
-			imagesizes="(max-aspect-ratio: 1/1) 100vw, 45vw"
-		/>
 
 		<link rel="stylesheet" href="./style.css" />
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" />
 
 		<script>
 			// Apply the saved colour mode before first paint to avoid a flash.
 			document.documentElement.dataset.mode = localStorage.getItem("mode") === "dark-mode" ? "dark" : "light";
+			// Start downloading the page the visitor will see first (cover, or the page in the link).
+			(() => {
+				const m = location.hash.match(/trang=(\d+)/);
+				const n = m ? Math.min(74, Math.max(1, +m[1])) : 1;
+				if (location.hash === "#bia-sau") return;
+				const link = document.createElement("link");
+				link.rel = "preload";
+				link.as = "image";
+				link.href = `./assets/images/pages/sm/page${n}.webp`;
+				link.fetchPriority = "high";
+				document.head.append(link);
+			})();
 		</script>
 		<script src="./script.js" defer></script>
 	</head>
 
 	<body>
+		<!-- Icons: Remix Icon (Apache-2.0), https://remixicon.com -->
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<symbol id="i-arrow-left-s-line" viewBox="0 0 24 24"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z"/></symbol>
+			<symbol id="i-arrow-right-s-line" viewBox="0 0 24 24"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"/></symbol>
+			<symbol id="i-close-line" viewBox="0 0 24 24"><path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z"/></symbol>
+			<symbol id="i-fullscreen-exit-line" viewBox="0 0 24 24"><path d="M18 7H22V9H16V3H18V7ZM8 9H2V7H6V3H8V9ZM18 17V21H16V15H22V17H18ZM8 15V21H6V17H2V15H8Z"/></symbol>
+			<symbol id="i-fullscreen-line" viewBox="0 0 24 24"><path d="M8 3V5H4V9H2V3H8ZM2 21V15H4V19H8V21H2ZM22 21H16V19H20V15H22V21ZM22 9H20V5H16V3H22V9Z"/></symbol>
+			<symbol id="i-moon-line" viewBox="0 0 24 24"><path d="M10 7C10 10.866 13.134 14 17 14C18.9584 14 20.729 13.1957 21.9995 11.8995C22 11.933 22 11.9665 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C12.0335 2 12.067 2 12.1005 2.00049C10.8043 3.27098 10 5.04157 10 7ZM4 12C4 16.4183 7.58172 20 12 20C15.0583 20 17.7158 18.2839 19.062 15.7621C18.3945 15.9187 17.7035 16 17 16C12.0294 16 8 11.9706 8 7C8 6.29648 8.08133 5.60547 8.2379 4.938C5.71611 6.28423 4 8.9417 4 12Z"/></symbol>
+			<symbol id="i-skip-back-line" viewBox="0 0 24 24"><path d="M7 4C7.55228 4 8 4.44772 8 5V11.3333L18.2227 4.51823C18.4524 4.36506 18.7628 4.42714 18.916 4.65691C18.9708 4.73904 19 4.83555 19 4.93426V19.0657C19 19.3419 18.7761 19.5657 18.5 19.5657C18.4013 19.5657 18.3048 19.5365 18.2227 19.4818L8 12.6667V19C8 19.5523 7.55228 20 7 20C6.44772 20 6 19.5523 6 19V5C6 4.44772 6.44772 4 7 4ZM17 7.73703L10.6056 12L17 16.263V7.73703Z"/></symbol>
+			<symbol id="i-skip-forward-line" viewBox="0 0 24 24"><path d="M16 12.6667L5.77735 19.4818C5.54759 19.6349 5.23715 19.5729 5.08397 19.3431C5.02922 19.261 5 19.1645 5 19.0657V4.93426C5 4.65812 5.22386 4.43426 5.5 4.43426C5.59871 4.43426 5.69522 4.46348 5.77735 4.51823L16 11.3333V5C16 4.44772 16.4477 4 17 4C17.5523 4 18 4.44772 18 5V19C18 19.5523 17.5523 20 17 20C16.4477 20 16 19.5523 16 19V12.6667ZM7 7.73703V16.263L13.3944 12L7 7.73703Z"/></symbol>
+			<symbol id="i-sun-line" viewBox="0 0 24 24"><path d="M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z"/></symbol>
+			<symbol id="i-zoom-in-line" viewBox="0 0 24 24"><path d="M18.031 16.6168L22.3137 20.8995L20.8995 22.3137L16.6168 18.031C15.0769 19.263 13.124 20 11 20C6.032 20 2 15.968 2 11C2 6.032 6.032 2 11 2C15.968 2 20 6.032 20 11C20 13.124 19.263 15.0769 18.031 16.6168ZM16.0247 15.8748C17.2475 14.6146 18 12.8956 18 11C18 7.1325 14.8675 4 11 4C7.1325 4 4 7.1325 4 11C4 14.8675 7.1325 18 11 18C12.8956 18 14.6146 17.2475 15.8748 16.0247L16.0247 15.8748ZM10 10V7H12V10H15V12H12V15H10V12H7V10H10Z"/></symbol>
+		</svg>
+
 		<main>
 			<!-- Spread view (landscape): sheets are generated by script.js -->
 			<div id="book" class="no_anim" aria-label="Sách lật" role="region">
@@ -64,7 +82,7 @@
 		<!-- Back cover content (used in both views) -->
 		<template id="back_cover_art">
 			<div class="back_cover_art">
-				<img src="./assets/images/apple-touch-icon.png" alt="Logo ASVHO" />
+				<img src="./assets/images/logo.webp" alt="Logo ASVHO" loading="lazy" decoding="async" />
 				<p class="bc_title">Những tấm lòng nhân ái</p>
 				<p class="bc_org">Hội Bảo trợ người khuyết tật và trẻ mồ côi<br />tỉnh Tuyên Quang</p>
 				<p class="bc_years">2015 – 2025</p>
@@ -73,25 +91,25 @@
 
 		<!-- Navigation bar -->
 		<nav id="toolbar" aria-label="Điều hướng">
-			<button type="button" data-action="first" title="Trang đầu (Home)" aria-label="Trang đầu"><i class="ri-skip-back-line"></i></button>
-			<button type="button" data-action="prev" title="Trang trước (←)" aria-label="Trang trước"><i class="ri-arrow-left-s-line"></i></button>
+			<button type="button" data-action="first" title="Trang đầu (Home)" aria-label="Trang đầu"><svg class="icon"><use href="#i-skip-back-line" /></svg></button>
+			<button type="button" data-action="prev" title="Trang trước (←)" aria-label="Trang trước"><svg class="icon"><use href="#i-arrow-left-s-line" /></svg></button>
 			<form id="jump" title="Nhập số trang rồi nhấn Enter">
 				<label for="jump_input">Trang</label>
 				<input id="jump_input" type="number" inputmode="numeric" min="1" />
 				<span id="page_label"></span>
 			</form>
-			<button type="button" data-action="next" title="Trang sau (→)" aria-label="Trang sau"><i class="ri-arrow-right-s-line"></i></button>
-			<button type="button" data-action="last" title="Trang cuối (End)" aria-label="Trang cuối"><i class="ri-skip-forward-line"></i></button>
+			<button type="button" data-action="next" title="Trang sau (→)" aria-label="Trang sau"><svg class="icon"><use href="#i-arrow-right-s-line" /></svg></button>
+			<button type="button" data-action="last" title="Trang cuối (End)" aria-label="Trang cuối"><svg class="icon"><use href="#i-skip-forward-line" /></svg></button>
 			<span class="divider"></span>
-			<button type="button" data-action="zoom" title="Phóng to (Z)" aria-label="Phóng to"><i class="ri-zoom-in-line"></i></button>
-			<button type="button" data-action="fullscreen" title="Toàn màn hình (F)" aria-label="Toàn màn hình"><i class="ri-fullscreen-line"></i></button>
+			<button type="button" data-action="zoom" title="Phóng to (Z)" aria-label="Phóng to"><svg class="icon"><use href="#i-zoom-in-line" /></svg></button>
+			<button type="button" data-action="fullscreen" title="Toàn màn hình (F)" aria-label="Toàn màn hình"><svg class="icon"><use href="#i-fullscreen-line" /></svg></button>
 		</nav>
 
-		<button type="button" id="mode_btn" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng / tối"><i class="ri-moon-line"></i></button>
+		<button type="button" id="mode_btn" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng / tối"><svg class="icon"><use href="#i-moon-line" /></svg></button>
 
 		<!-- Zoom overlay: full resolution, scrollable -->
 		<div id="zoom" hidden>
-			<button type="button" id="zoom_close" title="Đóng (Esc)" aria-label="Đóng"><i class="ri-close-line"></i></button>
+			<button type="button" id="zoom_close" title="Đóng (Esc)" aria-label="Đóng"><svg class="icon"><use href="#i-close-line" /></svg></button>
 			<div id="zoom_pages"></div>
 		</div>
 	</body>

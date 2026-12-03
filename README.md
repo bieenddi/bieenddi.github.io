@@ -11,7 +11,8 @@ Xem online: <https://bieenddi.github.io/>
 - Điều hướng: bấm vào nửa phải / trái của sách, vuốt, phím ← → (PageUp/PageDown, Space, Home, End), thanh công cụ có nhập số trang.
 - Phóng to trang đang xem (phím `Z`), toàn màn hình (phím `F`), giao diện sáng / tối.
 - Link giữ đúng trang, ví dụ `https://bieenddi.github.io/#trang=12`. Xoay máy không bị mất trang.
-- Chỉ tải ảnh của các trang gần trang đang xem; màn hình thường dùng ảnh 1000px, màn hình nét cao tự lấy ảnh gốc.
+- Tải trang đang xem trước, rồi tải dần 10 trang kế tiếp và phần còn lại của sách ở chế độ nền (bỏ qua khi máy bật tiết kiệm dữ liệu). Trang dùng ảnh 1000px (~80 KB); ảnh gốc chỉ tải khi phóng to.
+- Icon nhúng SVG ([Remix Icon](https://remixicon.com), Apache-2.0), không tải font ngoài.
 
 ## Cấu trúc
 
